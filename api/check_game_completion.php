@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 $room_code = $_GET['code'] ?? '';
 
 if (empty($room_code)) {
-    echo json_encode(['error' => '房间号不能为空']);
+    echo json_encode(['error' => __('msg_room_code_required')]);
     exit;
 }
 
@@ -20,7 +20,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    echo json_encode(['error' => '房间不存在']);
+    echo json_encode(['error' => __('error_room_not_found')]);
     exit;
 }
 
@@ -29,7 +29,7 @@ if ($room['status'] === 'finished') {
     echo json_encode([
         'success' => true,
         'finished' => true,
-        'message' => '游戏已结束'
+        'message' => __('game_ended')
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -46,7 +46,7 @@ if ($total_questions === 0) {
     echo json_encode([
         'success' => true,
         'finished' => false,
-        'message' => '没有题目'
+        'message' => __('msg_no_questions')
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -66,7 +66,7 @@ if (empty($participants)) {
     echo json_encode([
         'success' => true,
         'finished' => false,
-        'message' => '没有参与者'
+        'message' => __('msg_no_participants')
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -108,7 +108,7 @@ if ($all_completed && $room['status'] === 'active' && !empty($participants) && $
             'success' => true,
             'finished' => true,
             'auto_finished' => true,
-            'message' => '所有参与者已完成答题，游戏已自动结束',
+            'message' => __('msg_game_auto_finished'),
             'completion_details' => $completion_details
         ], JSON_UNESCAPED_UNICODE);
         exit;

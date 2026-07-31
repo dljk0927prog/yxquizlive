@@ -10,6 +10,6 @@ if (isset($_SESSION['participant_id'])) {
 }
 
 // 重定向到加入页面
-header('Location: ../join.php?message=已退出房间');
+header('Location: ../join.php?message=msg_exited_room');
 exit;
 

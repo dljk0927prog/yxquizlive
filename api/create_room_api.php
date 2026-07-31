@@ -5,20 +5,20 @@ header('Content-Type: application/json');
 
 if (!isLoggedIn()) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'error' => '未登录']);
+    echo json_encode(['success' => false, 'error' => __('error_not_logged_in')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'error' => '方法不允许']);
+    echo json_encode(['success' => false, 'error' => __('error_method_not_allowed')]);
     exit;
 }
 
 $title = trim($_POST['title'] ?? '');
 
 if (empty($title)) {
-    echo json_encode(['success' => false, 'error' => '请输入房间标题']);
+    echo json_encode(['success' => false, 'error' => __('error_enter_room_title')]);
     exit;
 }
 
@@ -44,7 +44,7 @@ do {
 } while ($exists && $attempts < $max_attempts);
 
 if ($attempts >= $max_attempts) {
-    echo json_encode(['success' => false, 'error' => '生成房间号失败，请稍后再试']);
+    echo json_encode(['success' => false, 'error' => __('error_generate_code_failed')]);
     exit;
 }
 
@@ -56,12 +56,11 @@ if ($stmt->execute()) {
     echo json_encode([
         'success' => true,
         'room_code' => $room_code,
-        'message' => '房间创建成功'
+        'message' => __('success_room_created')
     ]);
 } else {
-    echo json_encode(['success' => false, 'error' => '创建房间失败，请稍后再试']);
+    echo json_encode(['success' => false, 'error' => __('error_create_room_failed')]);
 }
 
 $stmt->close();
 exit;
-

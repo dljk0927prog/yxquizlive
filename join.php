@@ -1,113 +1,61 @@
 <?php
+/**
+ * Join entry for QR / deep links.
+ * Logged-in users → dashboard with join modal.
+ * Guests → lightweight page with join modal only.
+ */
 require_once 'config.php';
 
-$error = '';
-$room_code = $_GET['code'] ?? '';
+$code = sanitizeRoomCode($_GET['code'] ?? '');
+$message = isset($_GET['message']) ? flash_msg($_GET['message']) : '';
+$error = isset($_GET['error']) ? flash_msg($_GET['error']) : '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $room_code = strtoupper(trim($_POST['room_code'] ?? ''));
-    $username = trim($_POST['username'] ?? '');
-    
-    if (empty($room_code) || empty($username)) {
-        $error = '请填写房间号和用户名';
-    } else {
-        $conn = getDBConnection();
-        
-        // 检查房间是否存在
-        $stmt = $conn->prepare("SELECT * FROM rooms WHERE room_code = ?");
-        $stmt->bind_param("s", $room_code);
-        $stmt->execute();
-        $room = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-        
-        if (!$room) {
-            $error = '房间不存在';
-        } elseif ($room['status'] === 'finished') {
-            $error = '房间已结束';
-        } else {
-            // 检查用户名是否已在房间中
-            $stmt = $conn->prepare("SELECT id FROM participants WHERE room_id = ? AND username = ?");
-            $stmt->bind_param("is", $room['id'], $username);
-            $stmt->execute();
-            $existing = $stmt->get_result()->fetch_assoc();
-            $stmt->close();
-            
-            if ($existing) {
-                // 如果已存在，直接进入游戏
-                $_SESSION['participant_id'] = $existing['id'];
-                $_SESSION['participant_username'] = $username;
-                $_SESSION['room_id'] = $room['id'];
-                $_SESSION['room_code'] = $room_code;
-                header('Location: quiz.php');
-                exit;
-            } else {
-                // 添加新参与者
-                $stmt = $conn->prepare("INSERT INTO participants (room_id, username) VALUES (?, ?)");
-                $stmt->bind_param("is", $room['id'], $username);
-                
-                if ($stmt->execute()) {
-                    $_SESSION['participant_id'] = $stmt->insert_id;
-                    $_SESSION['participant_username'] = $username;
-                    $_SESSION['room_id'] = $room['id'];
-                    $_SESSION['room_code'] = $room_code;
-                    $stmt->close();
-                    header('Location: quiz.php');
-                    exit;
-                } else {
-                    $error = '加入房间失败，请稍后再试';
-                }
-                $stmt->close();
-            }
-        }
+if (isLoggedIn()) {
+    $q = ['join' => '1'];
+    if ($code !== '') {
+        $q['code'] = $code;
     }
+    if (isset($_GET['message'])) {
+        $q['message'] = $_GET['message'];
+    }
+    if (isset($_GET['error'])) {
+        $q['error'] = $_GET['error'];
+    }
+    header('Location: index.php?' . http_build_query($q));
+    exit;
 }
+
+$join_modal_prefill_code = $code;
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<?php echo html_lang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>加入房间 - 问答游戏系统</title>
-    <link rel="stylesheet" href="style.css">
+    <title><?php echo htmlspecialchars(__('join_title')); ?></title>
+    <link rel="stylesheet" href="style.css?v=20260731j">
 </head>
-<body>
+<body data-auto-join="1">
     <div class="container">
-        <h1>🎮 问答游戏系统</h1>
-        
-        <div class="card join-form">
-            <h2>加入房间</h2>
-            
-            <?php if ($error): ?>
-                <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
-            <?php endif; ?>
-            
-            <form method="POST" action="">
-                <div class="form-group">
-                    <label for="room_code">房间号</label>
-                    <input type="text" id="room_code" name="room_code" required 
-                           value="<?php echo htmlspecialchars($room_code); ?>"
-                           class="join-code-input"
-                           placeholder="XXXXXX" 
-                           maxlength="6"
-                           style="text-transform: uppercase;">
-                </div>
-                
-                <div class="form-group">
-                    <label for="username">您的昵称</label>
-                    <input type="text" id="username" name="username" required 
-                           value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
-                           placeholder="请输入您的昵称">
-                </div>
-                
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">加入房间</button>
-                    <?php if (isLoggedIn()): ?>
-                        <a href="index.php" class="btn btn-secondary">返回</a>
-                    <?php endif; ?>
-                </div>
-            </form>
-        </div>
+        <div style="text-align:right;margin-bottom:10px;"><?php echo lang_switcher_html(); ?></div>
+        <h1>🎮 <?php echo htmlspecialchars(__('app_name')); ?></h1>
+
+        <?php if ($error): ?>
+            <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
+        <?php endif; ?>
+        <?php if ($message): ?>
+            <div class="alert alert-success"><?php echo htmlspecialchars($message); ?></div>
+        <?php endif; ?>
     </div>
+
+    <?php include __DIR__ . '/includes/join_modal.php'; ?>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof showJoinRoomModal === 'function') {
+                showJoinRoomModal(<?php echo json_encode($code); ?>);
+            }
+        });
+    </script>
 </body>
 </html>
-

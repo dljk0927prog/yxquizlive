@@ -9,7 +9,7 @@ if (!isLoggedIn()) {
 $room_code = $_GET['code'] ?? '';
 
 if (empty($room_code)) {
-    header('Location: ../index.php?error=房间号无效');
+    header('Location: ../index.php?error=msg_invalid_room_code');
     exit;
 }
 
@@ -24,7 +24,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    header('Location: ../index.php?error=房间不存在或无权限');
+    header('Location: ../index.php?error=msg_room_not_found_or_denied');
     exit;
 }
 
@@ -34,10 +34,10 @@ $stmt->bind_param("i", $room['id']);
 
 if ($stmt->execute()) {
     $stmt->close();
-    header('Location: ../index.php?success=房间已成功解散');
+    header('Location: ../index.php?success=msg_room_dissolved');
 } else {
     $stmt->close();
-    header('Location: ../index.php?error=解散房间失败');
+    header('Location: ../index.php?error=msg_dissolve_failed');
 }
 
 exit;

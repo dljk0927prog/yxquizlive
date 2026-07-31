@@ -1,7 +1,6 @@
 <?php
 require_once 'config.php';
 
-// 如果已登录，重定向到首页
 if (isLoggedIn()) {
     header('Location: index.php');
     exit;
@@ -14,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     
     if (empty($username) || empty($password)) {
-        $error = '请填写用户名和密码';
+        $error = __('error_fill_credentials');
     } else {
         $conn = getDBConnection();
         $stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ?");
@@ -30,25 +29,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: index.php');
                 exit;
             } else {
-                $error = '用户名或密码错误';
+                $error = __('error_invalid_credentials');
             }
         } else {
-            $error = '用户名或密码错误';
+            $error = __('error_invalid_credentials');
         }
         $stmt->close();
     }
 }
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<?php echo html_lang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>用户登录 - 问答游戏系统</title>
-    <link rel="stylesheet" href="style.css">
+    <title><?php echo htmlspecialchars(__('login_title')); ?></title>
+    <link rel="stylesheet" href="style.css?v=20260731j">
     <style>
         .login-container {
-            min-height: 100vh;
+            min-height: calc(100vh - 72px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -62,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background: linear-gradient(160deg, #ffb6d0 0%, #fff7fb 42%, #e8f5ff 72%, #7ec4ff 100%);
             background-size: 400% 400%;
             animation: gradientShift 15s ease infinite;
             z-index: 0;
@@ -106,20 +105,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         
-        .login-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
+        .login-header { text-align: center; margin-bottom: 40px; }
         
         .login-logo {
             font-size: 4em;
@@ -136,21 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .login-title {
             font-size: 2em;
             font-weight: 700;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             margin-bottom: 10px;
         }
         
-        .login-subtitle {
-            color: #666;
-            font-size: 0.95em;
-        }
+        .login-subtitle { color: #666; font-size: 0.95em; }
         
-        .login-form .form-group {
-            margin-bottom: 25px;
-        }
+        .login-form .form-group { margin-bottom: 25px; }
         
         .login-form label {
             display: flex;
@@ -174,9 +159,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         .login-form input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #ff6b9d;
             background: white;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
             transform: translateY(-2px);
         }
         
@@ -197,23 +182,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         .login-form .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
         }
         
         .login-form .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
         }
         
         .login-form .btn-secondary {
             background: white;
-            color: #667eea;
-            border: 2px solid #667eea;
+            color: #ff6b9d;
+            border: 2px solid #ff6b9d;
         }
         
         .login-form .btn-secondary:hover {
-            background: #667eea;
+            background: #ff6b9d;
             color: white;
         }
         
@@ -235,23 +220,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: #e0e0e0;
         }
         
-        .login-divider::before {
-            left: 0;
+        .login-divider::before { left: 0; }
+        .login-divider::after { right: 0; }
+        
+        .login-lang {
+            text-align: center;
+            margin-bottom: 20px;
         }
         
-        .login-divider::after {
-            right: 0;
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
     </style>
 </head>
-<body>
+<body class="login-page">
     <div class="login-container">
         <div class="login-background"></div>
         <div class="login-card">
+            <div class="login-lang"><?php echo lang_switcher_html(); ?></div>
             <div class="login-header">
                 <div class="login-logo">🎮</div>
-                <h1 class="login-title">问答游戏系统</h1>
-                <p class="login-subtitle">欢迎回来，请登录您的账户</p>
+                <h1 class="login-title"><?php echo htmlspecialchars(__('login_heading')); ?></h1>
+                <p class="login-subtitle"><?php echo htmlspecialchars(__('login_subtitle')); ?></p>
             </div>
             
             <?php if ($error): ?>
@@ -264,44 +256,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-group">
                     <label for="username">
                         <span>👤</span>
-                        <span>用户名</span>
+                        <span><?php echo htmlspecialchars(__('username')); ?></span>
                     </label>
                     <input type="text" id="username" name="username" required 
-                           value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
-                           placeholder="请输入您的用户名"
+                           value="<?php echo htmlspecialchars($_POST['username'] ?? 'admin'); ?>"
+                           placeholder="<?php echo htmlspecialchars(__('username_placeholder')); ?>"
                            autocomplete="username">
                 </div>
                 
                 <div class="form-group">
                     <label for="password">
                         <span>🔒</span>
-                        <span>密码</span>
+                        <span><?php echo htmlspecialchars(__('password')); ?></span>
                     </label>
                     <input type="password" id="password" name="password" required 
-                           placeholder="请输入您的密码"
+                           value="admin123"
+                           placeholder="<?php echo htmlspecialchars(__('password_placeholder')); ?>"
                            autocomplete="current-password">
                 </div>
                 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        <span>🚀</span> 立即登录
+                        <span>🚀</span> <?php echo htmlspecialchars(__('login_now')); ?>
                     </button>
-                    <div class="login-divider">或</div>
+                    <div class="login-divider"><?php echo htmlspecialchars(__('or')); ?></div>
                     <a href="register.php" class="btn btn-secondary">
-                        <span>✨</span> 创建新账户
+                        <span>✨</span> <?php echo htmlspecialchars(__('create_account')); ?>
+                    </a>
+                    <a href="manual.php" class="btn btn-secondary" style="margin-top:4px;">
+                        <span>📖</span> <?php echo htmlspecialchars(__('nav_manual')); ?>
                     </a>
                 </div>
             </form>
         </div>
     </div>
-    
-    <style>
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-    </style>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>
-

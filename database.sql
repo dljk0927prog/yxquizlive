@@ -10,6 +10,12 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Default admin account (password: admin123)
+-- Hash generated with password_hash('admin123', PASSWORD_DEFAULT)
+INSERT INTO users (username, password) VALUES
+('admin', '$2y$10$8xzUR.WF717fCrYZr2LXvORpUoFpsFCLSwnApnRtmO4.eCvI2n4G2')
+ON DUPLICATE KEY UPDATE password = VALUES(password);
+
 -- 房间表
 CREATE TABLE IF NOT EXISTS rooms (
     id INT AUTO_INCREMENT PRIMARY KEY,

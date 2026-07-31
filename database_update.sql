@@ -1,6 +1,7 @@
 -- 数据库更新：支持动态选项（2-10个选项）
 -- 运行此文件来更新现有数据库结构
 
+-- Database name kept as yxquizlive (app folder is Online_Quiz)
 USE yxquizlive;
 
 -- 添加新字段存储选项（JSON格式）

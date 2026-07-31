@@ -9,7 +9,7 @@ if (!isLoggedIn()) {
 $room_code = $_GET['code'] ?? '';
 
 if (empty($room_code)) {
-    header('Location: ../index.php?error=房间号无效');
+    header('Location: ../index.php?error=msg_invalid_room_code');
     exit;
 }
 
@@ -24,7 +24,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    header('Location: ../index.php?error=房间不存在或无权限');
+    header('Location: ../index.php?error=msg_room_not_found_or_denied');
     exit;
 }
 
@@ -36,7 +36,7 @@ $result = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if ($result['count'] == 0) {
-    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=请先添加至少一个问题');
+    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=msg_add_at_least_one_question');
     exit;
 }
 
@@ -45,9 +45,9 @@ $stmt = $conn->prepare("UPDATE rooms SET status = 'active' WHERE id = ?");
 $stmt->bind_param("i", $room['id']);
 
 if ($stmt->execute()) {
-    header('Location: ../room.php?code=' . urlencode($room_code) . '&success=游戏已开始');
+    header('Location: ../room.php?code=' . urlencode($room_code) . '&success=msg_game_started');
 } else {
-    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=启动游戏失败');
+    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=msg_start_failed');
 }
 
 $stmt->close();

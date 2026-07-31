@@ -7,7 +7,7 @@ $room_code = $_GET['code'] ?? '';
 $question_id = $_GET['question_id'] ?? 0;
 
 if (empty($room_code)) {
-    echo json_encode(['success' => false, 'error' => '房间号无效']);
+    echo json_encode(['success' => false, 'error' => __('msg_invalid_room_code')]);
     exit;
 }
 
@@ -21,7 +21,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    echo json_encode(['success' => false, 'error' => '房间不存在']);
+    echo json_encode(['success' => false, 'error' => __('error_room_not_found')]);
     exit;
 }
 

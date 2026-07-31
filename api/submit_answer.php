@@ -19,7 +19,7 @@ $current_index = $_POST['current_index'] ?? 0;
 $answer_time = isset($_POST['answer_time']) ? (float)$_POST['answer_time'] : null;
 
 if (empty($participant_id) || empty($question_id) || empty($room_code)) {
-    header('Location: ../quiz.php?error=参数错误');
+    header('Location: ../quiz.php?error=msg_invalid_params');
     exit;
 }
 
@@ -30,7 +30,7 @@ if (empty($answer)) {
 
 // 验证participant_id是否匹配session
 if ($_SESSION['participant_id'] != $participant_id) {
-    header('Location: ../join.php?error=会话无效');
+    header('Location: ../join.php?error=msg_invalid_session');
     exit;
 }
 
@@ -57,7 +57,7 @@ $question = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$question) {
-    header('Location: ../quiz.php?error=问题不存在');
+    header('Location: ../quiz.php?error=msg_question_not_found');
     exit;
 }
 

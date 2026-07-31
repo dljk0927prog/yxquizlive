@@ -1,185 +1,105 @@
-# 问答游戏系统 (yxQuizLive)
+# Online Quiz (Online_Quiz)
 
-一个基于 HTML、CSS 和 PHP 的在线问答游戏系统，支持房间创建、二维码分享和多人答题。
+An online quiz game built with HTML, CSS, and PHP. Create rooms, share QR codes, and play multiplayer quizzes.
 
-## 功能特点
+## Features
 
-- ✅ 用户注册和登录系统
-- ✅ 房间创建和管理
-- ✅ 二维码分享功能
-- ✅ 问题添加和管理（支持2-10个动态选项）
-- ✅ 实时参与者列表更新
-- ✅ 参与者加入房间
-- ✅ 实时答题系统
-- ✅ 自动计分和排名
-- ✅ 美观的现代化界面
+- User registration and login
+- Room creation and management
+- QR code sharing
+- Questions with 2–10 dynamic options
+- Live participant list
+- Real-time scoring and leaderboard
+- Multilingual UI (English default, Chinese available)
 
-## 系统要求
+## Requirements
 
-- PHP 7.0 或更高版本
-- MySQL 5.7 或更高版本
-- Apache 服务器（XAMPP 推荐）
-- 支持 PHP GD 扩展（用于生成二维码，或使用在线API）
+- PHP 7.0+
+- MySQL 5.7+
+- Apache (XAMPP recommended)
 
-## 安装步骤
+## Installation
 
-### 1. 数据库设置
+### 1. Database
 
-1. 打开 phpMyAdmin（通常在 `http://localhost/phpmyadmin`）
-2. 导入 `database.sql` 文件创建数据库和表结构
-   - 或者直接在命令行执行：`mysql -u root -p < database.sql`
+1. Open phpMyAdmin (`http://localhost/phpmyadmin`)
+2. Import `database.sql`
 
-**注意：** 如果您已有旧版本的数据库，请运行 `database_update.sql` 来更新数据库结构以支持动态选项功能。
+Or:
 
-### 2. 配置数据库连接
+```bash
+mysql -u root -p < database.sql
+```
 
-编辑 `config.php` 文件，根据您的环境修改数据库配置：
+### 2. Config
+
+Edit `config.php` if needed:
 
 ```php
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
-define('DB_PASS', '');  // 您的MySQL密码
+define('DB_PASS', '');
 define('DB_NAME', 'yxquizlive');
 ```
 
-### 3. 部署文件
+> Note: The database name remains `yxquizlive` for compatibility. The project folder is `Online_Quiz`.
 
-将所有文件复制到 XAMPP 的 `htdocs` 目录下：
-- 例如：`C:\xampp\htdocs\yxQuizLive\`
+### 3. Deploy
 
-### 4. 启动服务
-
-1. 启动 XAMPP Control Panel
-2. 启动 Apache 服务
-3. 启动 MySQL 服务
-
-### 5. 访问系统
-
-在浏览器中打开：
-```
-http://localhost/yxQuizLive/
-```
-
-## 使用说明
-
-### 房主流程
-
-1. **注册账号**
-   - 访问注册页面，输入用户名和密码
-   - 用户名至少3个字符，密码至少6个字符
-
-2. **创建房间**
-   - 登录后点击"创建房间"
-   - 输入房间标题，系统会自动生成6位房间号
-
-3. **添加问题**
-   - 在房间管理页面添加问题
-   - 每个问题默认包含2个选项（最少2个，最多10个选项：A-J）
-   - 可以点击"添加选项"按钮动态添加更多选项
-   - 可以删除多余的选项（至少保留2个）
-   - 选择一个正确答案
-
-4. **分享房间**
-   - 分享房间二维码或房间号给参与者
-   - 参与者可通过扫码或输入房间号加入
-
-5. **开始游戏**
-   - 添加完所有问题后，点击"开始游戏"
-   - 参与者可以开始答题
-
-### 参与者流程
-
-1. **加入房间**
-   - 通过扫描二维码或访问加入页面
-   - 输入房间号和昵称
-
-2. **等待开始**
-   - 如果游戏未开始，会显示等待界面
-
-3. **答题**
-   - 游戏开始后，依次回答问题
-   - 选择答案后点击提交
-   - 系统会显示正确答案和得分
-
-4. **查看结果**
-   - 完成所有题目后，查看最终得分和正确率
-
-## 文件结构
+Place files under XAMPP `htdocs`:
 
 ```
-yxQuizLive/
-├── config.php              # 配置文件（数据库连接等）
-├── database.sql            # 数据库结构文件
-├── style.css               # 样式文件
-├── index.php               # 房间列表首页
-├── register.php            # 用户注册页面
-├── login.php               # 用户登录页面
-├── logout.php              # 退出登录
-├── create_room.php         # 创建房间页面
-├── room.php                # 房间管理页面（房主）
-├── join.php                # 加入房间页面
-├── quiz.php                # 答题页面（参与者）
-├── api/                    # API接口目录
-│   ├── add_question.php    # 添加问题
-│   ├── delete_question.php # 删除问题
-│   ├── start_room.php      # 开始游戏
-│   └── submit_answer.php   # 提交答案
-└── README.md               # 本文件
+C:\xampp\htdocs\Online_Quiz\
 ```
 
-## 数据库结构
+### 4. Start services
 
-- **users**: 用户表（用户名、密码）
-- **rooms**: 房间表（房间号、房主、状态）
-- **questions**: 问题表（问题内容、选项JSON、正确答案）
-  - 支持动态选项（2-10个），存储在 `options_json` 字段中
-  - 向后兼容旧的 `option_a/b/c/d` 字段
-- **participants**: 参与者表（参与者信息、得分）
-- **answers**: 答案表（答题记录）
+Start Apache and MySQL in XAMPP Control Panel.
 
-## 安全提示
+### 5. Open the app
 
-1. 生产环境请修改默认数据库密码
-2. 建议使用 HTTPS 加密传输
-3. 密码已使用 PHP 的 `password_hash()` 函数加密
-4. 所有用户输入都经过 `htmlspecialchars()` 转义，防止 XSS 攻击
-5. 使用预处理语句防止 SQL 注入
+```
+http://localhost/Online_Quiz/
+```
 
-## 常见问题
+### Default admin account
 
-### 1. 无法连接数据库
-- 检查 MySQL 服务是否启动
-- 检查 `config.php` 中的数据库配置是否正确
+- Username: `admin`
+- Password: `admin123`
 
-### 2. 二维码无法显示
-- 系统使用在线 API 生成二维码，需要网络连接
-- 如果无法访问外网，可以安装本地二维码生成库
+If needed, run once: `http://localhost/Online_Quiz/setup_admin.php` then delete that file.
 
-### 3. 页面乱码
-- 确保数据库使用 `utf8mb4` 字符集
-- 检查 PHP 文件的编码为 UTF-8
+## Language
 
-## 技术栈
+Default language is **English**. Switch with the EN / 中文 links in the navbar (saved in session and cookie).
 
-- **前端**: HTML5, CSS3, JavaScript
-- **后端**: PHP 7+
-- **数据库**: MySQL 5.7+
-- **服务器**: Apache (XAMPP)
+## File structure
 
-## 许可证
+```
+Online_Quiz/
+├── config.php
+├── database.sql
+├── style.css
+├── index.php
+├── register.php
+├── login.php
+├── logout.php
+├── create_room.php
+├── room.php
+├── join.php
+├── quiz.php
+├── lang/
+│   ├── i18n.php
+│   ├── en.php
+│   └── zh.php
+├── api/
+└── README.md
+```
 
-本项目为开源项目，可自由使用和修改。
+## Security notes
 
-## 更新日志
-
-### v1.0.0 (2024)
-- 初始版本发布
-- 基本功能实现
-- 用户注册登录
-- 房间创建和管理
-- 问答游戏功能
-
-## 贡献
-
-欢迎提交问题和改进建议！
-
+1. Change default passwords in production
+2. Prefer HTTPS
+3. Passwords use `password_hash()`
+4. Outputs are escaped against XSS
+5. Queries use prepared statements

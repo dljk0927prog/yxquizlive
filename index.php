@@ -31,12 +31,12 @@ $finished_rooms = count(array_filter($rooms, fn($r) => $r['status'] === 'finishe
 $total_participants = array_sum(array_column($rooms, 'participant_count'));
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<?php echo html_lang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的房间 - 问答游戏系统</title>
-    <link rel="stylesheet" href="style.css">
+    <title><?php echo htmlspecialchars(__('index_title')); ?></title>
+    <link rel="stylesheet" href="style.css?v=20260731j">
     <style>
         .dashboard-header {
             background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
@@ -58,7 +58,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         
         .welcome-text h1 {
             font-size: 2.2em;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -78,11 +78,11 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         }
         
         .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             color: white;
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
             transition: transform 0.3s, box-shadow 0.3s;
             position: relative;
             overflow: hidden;
@@ -102,7 +102,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         
         .stat-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
         }
         
         .stat-card.waiting {
@@ -154,26 +154,30 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             gap: 8px;
             transition: all 0.3s;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-family: inherit;
         }
         
         .action-btn.primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             color: white;
         }
         
         .action-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
         }
         
         .action-btn.secondary {
             background: white;
-            color: #667eea;
-            border: 2px solid #667eea;
+            color: #4a9fe8;
+            border: 2px solid #4a9fe8;
         }
         
         .action-btn.secondary:hover {
-            background: #667eea;
+            background: #4a9fe8;
             color: white;
         }
         
@@ -196,7 +200,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         .empty-state-enhanced {
             text-align: center;
             padding: 80px 40px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background: linear-gradient(135deg, #fff5f8 0%, #e8f4ff 100%);
             border-radius: 20px;
             margin: 20px 0;
         }
@@ -237,7 +241,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             left: 0;
             width: 4px;
             height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             transition: width 0.3s;
             pointer-events: none;
             z-index: 0;
@@ -246,7 +250,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         .room-card-enhanced:hover {
             transform: translateY(-8px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            border-color: #667eea;
+            border-color: #ff6b9d;
         }
         
         .room-card-enhanced:hover::before {
@@ -272,7 +276,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         }
         
         .room-code-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             color: white;
             padding: 8px 15px;
             border-radius: 20px;
@@ -345,8 +349,8 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(5px);
+            background: rgba(45, 74, 110, 0.5);
+            backdrop-filter: blur(6px);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -382,7 +386,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         .create-room-modal-header h2 {
             margin: 0;
             font-size: 1.8em;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -439,9 +443,9 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         
         .create-room-form input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #ff6b9d;
             background: white;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
             transform: translateY(-2px);
         }
         
@@ -463,14 +467,14 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         }
         
         .create-room-form .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #4a9fe8 100%);
             color: white;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
         }
         
         .create-room-form .btn-primary:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
         }
         
         .create-room-form .btn-primary:disabled {
@@ -543,29 +547,41 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
     <div class="container">
         <div class="navbar">
             <div>
-                <strong>欢迎，<?php echo htmlspecialchars($_SESSION['username']); ?>！</strong>
+                <strong><?php echo htmlspecialchars(__('welcome', $_SESSION['username'])); ?></strong>
             </div>
             <div>
-                <a href="index.php">我的房间</a>
-                <a href="javascript:void(0)" onclick="showCreateRoomModal()">创建房间</a>
-                <a href="join.php">加入房间</a>
-                <a href="logout.php">退出登录</a>
+                <?php echo lang_switcher_html(); ?>
+                <a href="manual.php"><?php echo htmlspecialchars(__('nav_manual')); ?></a>
+                <a href="index.php"><?php echo htmlspecialchars(__('nav_my_rooms')); ?></a>
+                <a href="javascript:void(0)" onclick="showCreateRoomModal()"><?php echo htmlspecialchars(__('nav_create_room')); ?></a>
+                <a href="javascript:void(0)" onclick="showJoinRoomModal()"><?php echo htmlspecialchars(__('nav_join_room')); ?></a>
+                <a href="logout.php"><?php echo htmlspecialchars(__('nav_logout')); ?></a>
             </div>
         </div>
+        
+        <?php if (isset($_GET['success'])): ?>
+            <div class="alert alert-success"><?php echo htmlspecialchars(flash_msg($_GET['success'])); ?></div>
+        <?php endif; ?>
+        <?php if (isset($_GET['error'])): ?>
+            <div class="alert alert-error"><?php echo htmlspecialchars(flash_msg($_GET['error'])); ?></div>
+        <?php endif; ?>
+        <?php if (isset($_GET['message'])): ?>
+            <div class="alert alert-success"><?php echo htmlspecialchars(flash_msg($_GET['message'])); ?></div>
+        <?php endif; ?>
         
         <div class="dashboard-header">
             <div class="dashboard-welcome">
                 <div class="welcome-text">
-                    <h1>🎮 问答游戏系统</h1>
-                    <p>欢迎回来，<?php echo htmlspecialchars($_SESSION['username']); ?>！管理您的游戏房间</p>
+                    <h1>🎮 <?php echo htmlspecialchars(__('app_name')); ?></h1>
+                    <p><?php echo htmlspecialchars(__('welcome_back', $_SESSION['username'])); ?></p>
                 </div>
                 <div class="dashboard-actions">
                     <button type="button" onclick="showCreateRoomModal()" class="action-btn primary">
-                        <span>➕</span> 创建房间
+                        <span>➕</span> <?php echo htmlspecialchars(__('nav_create_room')); ?>
                     </button>
-                    <a href="join.php" class="action-btn secondary">
-                        <span>🔗</span> 加入房间
-                    </a>
+                    <button type="button" onclick="showJoinRoomModal()" class="action-btn secondary">
+                        <span>🔗</span> <?php echo htmlspecialchars(__('nav_join_room')); ?>
+                    </button>
                 </div>
             </div>
             
@@ -574,27 +590,27 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
                 <div class="stat-card">
                     <span class="stat-icon">📊</span>
                     <div class="stat-value"><?php echo $total_rooms; ?></div>
-                    <div class="stat-label">总房间数</div>
+                    <div class="stat-label"><?php echo htmlspecialchars(__('stat_total_rooms')); ?></div>
                 </div>
                 <div class="stat-card waiting">
                     <span class="stat-icon">⏳</span>
                     <div class="stat-value"><?php echo $waiting_rooms; ?></div>
-                    <div class="stat-label">等待中</div>
+                    <div class="stat-label"><?php echo htmlspecialchars(__('stat_waiting')); ?></div>
                 </div>
                 <div class="stat-card active">
                     <span class="stat-icon">▶️</span>
                     <div class="stat-value"><?php echo $active_rooms; ?></div>
-                    <div class="stat-label">进行中</div>
+                    <div class="stat-label"><?php echo htmlspecialchars(__('stat_active')); ?></div>
                 </div>
                 <div class="stat-card finished">
                     <span class="stat-icon">✅</span>
                     <div class="stat-value"><?php echo $finished_rooms; ?></div>
-                    <div class="stat-label">已结束</div>
+                    <div class="stat-label"><?php echo htmlspecialchars(__('stat_finished')); ?></div>
                 </div>
                 <div class="stat-card participants">
                     <span class="stat-icon">👥</span>
                     <div class="stat-value"><?php echo $total_participants; ?></div>
-                    <div class="stat-label">总参与者</div>
+                    <div class="stat-label"><?php echo htmlspecialchars(__('stat_participants')); ?></div>
                 </div>
             </div>
             <?php endif; ?>
@@ -603,16 +619,16 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
         <div class="rooms-section">
             <h2>
                 <span>🏠</span>
-                <span>我的房间列表</span>
+                <span><?php echo htmlspecialchars(__('my_rooms_list')); ?></span>
             </h2>
             
             <?php if (empty($rooms)): ?>
                 <div class="empty-state-enhanced">
                     <div class="empty-icon-large">🏠</div>
-                    <h3>还没有房间</h3>
-                    <p>创建您的第一个游戏房间，开始精彩的问答之旅！</p>
+                    <h3><?php echo htmlspecialchars(__('no_rooms_yet')); ?></h3>
+                    <p><?php echo htmlspecialchars(__('no_rooms_hint')); ?></p>
                     <button type="button" onclick="showCreateRoomModal()" class="action-btn primary">
-                        <span>➕</span> 立即创建房间
+                        <span>➕</span> <?php echo htmlspecialchars(__('create_room_now')); ?>
                     </button>
                 </div>
             <?php else: ?>
@@ -628,44 +644,44 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
                                 <div class="info-item">
                                     <span>📊</span>
                                     <span>
-                                        <strong>状态：</strong>
+                                        <strong><?php echo htmlspecialchars(__('status_label')); ?></strong>
                                         <span class="room-status status-<?php echo $room['status']; ?>">
                                             <?php 
                                             $status_text = [
-                                                'waiting' => '等待中',
-                                                'active' => '进行中',
-                                                'finished' => '已结束'
+                                                'waiting' => __('status_waiting'),
+                                                'active' => __('status_active'),
+                                                'finished' => __('status_finished')
                                             ];
-                                            echo $status_text[$room['status']];
+                                            echo htmlspecialchars($status_text[$room['status']]);
                                             ?>
                                         </span>
                                     </span>
                                 </div>
                                 <div class="info-item">
                                     <span>👥</span>
-                                    <span><strong>参与者：</strong><?php echo $room['participant_count']; ?> 人</span>
+                                    <span><strong><?php echo htmlspecialchars(__('participants_label')); ?></strong><?php echo htmlspecialchars(__('participants_count', (int)$room['participant_count'])); ?></span>
                                 </div>
                                 <div class="info-item">
                                     <span>📅</span>
-                                    <span><strong>创建：</strong><?php echo date('Y-m-d H:i', strtotime($room['created_at'])); ?></span>
+                                    <span><strong><?php echo htmlspecialchars(__('created_label')); ?></strong><?php echo date('Y-m-d H:i', strtotime($room['created_at'])); ?></span>
                                 </div>
                             </div>
                             
                             <div class="room-actions">
                                 <a href="room.php?code=<?php echo $room['room_code']; ?>" class="btn btn-primary">
-                                    <span>⚙️</span> 管理房间
+                                    <span>⚙️</span> <?php echo htmlspecialchars(__('manage_room')); ?>
                                 </a>
                                 <?php if ($room['status'] === 'waiting'): ?>
                                     <a href="api/start_room.php?code=<?php echo $room['room_code']; ?>" class="btn btn-success">
-                                        <span>▶️</span> 开始游戏
+                                        <span>▶️</span> <?php echo htmlspecialchars(__('start_game')); ?>
                                     </a>
                                 <?php elseif ($room['status'] === 'active'): ?>
                                     <span class="btn btn-secondary" style="cursor: default;">
-                                        <span>⏳</span> 进行中...
+                                        <span>⏳</span> <?php echo htmlspecialchars(__('in_progress')); ?>
                                     </span>
                                 <?php elseif ($room['status'] === 'finished'): ?>
                                     <a href="room.php?code=<?php echo $room['room_code']; ?>" class="btn btn-secondary">
-                                        <span>📊</span> 查看结果
+                                        <span>📊</span> <?php echo htmlspecialchars(__('view_results')); ?>
                                     </a>
                                 <?php endif; ?>
                             </div>
@@ -682,7 +698,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             <div class="create-room-modal-header">
                 <h2>
                     <span>➕</span>
-                    <span>创建新房间</span>
+                    <span><?php echo htmlspecialchars(__('create_new_room')); ?></span>
                 </h2>
                 <button type="button" class="close-modal-btn" onclick="closeCreateRoomModal()">×</button>
             </div>
@@ -694,19 +710,19 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
                 <div class="form-group">
                     <label for="roomTitle">
                         <span>📝</span>
-                        <span>房间标题</span>
+                        <span><?php echo htmlspecialchars(__('room_title')); ?></span>
                     </label>
                     <input type="text" id="roomTitle" name="title" required 
-                           placeholder="请输入房间标题，例如：每日问答挑战"
+                           placeholder="<?php echo htmlspecialchars(__('room_title_placeholder')); ?>"
                            autocomplete="off">
                 </div>
                 
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeCreateRoomModal()">
-                        取消
+                        <?php echo htmlspecialchars(__('cancel')); ?>
                     </button>
                     <button type="submit" class="btn btn-primary" id="submitBtn">
-                        <span>✨</span> 创建房间
+                        <span>✨</span> <?php echo htmlspecialchars(__('nav_create_room')); ?>
                     </button>
                 </div>
             </form>
@@ -714,6 +730,14 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
     </div>
     
     <script>
+        const I18N = {
+            creating: <?php echo json_encode(__('creating')); ?>,
+            errorEnterRoomTitle: <?php echo json_encode(__('error_enter_room_title')); ?>,
+            errorCreateRoomFailed: <?php echo json_encode(__('error_create_room_failed')); ?>,
+            errorNetwork: <?php echo json_encode(__('error_network')); ?>,
+            createRoom: <?php echo json_encode(__('nav_create_room')); ?>
+        };
+
         function showCreateRoomModal() {
             const modal = document.getElementById('createRoomModal');
             modal.classList.add('show');
@@ -733,6 +757,7 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             document.getElementById('modalError').classList.remove('show');
             document.getElementById('modalSuccess').classList.remove('show');
             document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').innerHTML = '<span>✨</span> ' + I18N.createRoom;
         }
         
         async function handleCreateRoom(event) {
@@ -749,14 +774,14 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             successDiv.classList.remove('show');
             
             if (!title) {
-                errorDiv.textContent = '请输入房间标题';
+                errorDiv.textContent = I18N.errorEnterRoomTitle;
                 errorDiv.classList.add('show');
                 return;
             }
             
             // 禁用提交按钮
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span>⏳</span> 创建中...';
+            submitBtn.innerHTML = '<span>⏳</span> ' + I18N.creating;
             
             try {
                 const formData = new FormData();
@@ -778,16 +803,16 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
                         window.location.href = 'room.php?code=' + data.room_code;
                     }, 1000);
                 } else {
-                    errorDiv.textContent = '✗ ' + (data.error || '创建房间失败');
+                    errorDiv.textContent = '✗ ' + (data.error || I18N.errorCreateRoomFailed);
                     errorDiv.classList.add('show');
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<span>✨</span> 创建房间';
+                    submitBtn.innerHTML = '<span>✨</span> ' + I18N.createRoom;
                 }
             } catch (error) {
-                errorDiv.textContent = '✗ 网络错误，请稍后再试';
+                errorDiv.textContent = '✗ ' + I18N.errorNetwork;
                 errorDiv.classList.add('show');
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<span>✨</span> 创建房间';
+                submitBtn.innerHTML = '<span>✨</span> ' + I18N.createRoom;
             }
         }
         
@@ -805,6 +830,8 @@ $total_participants = array_sum(array_column($rooms, 'participant_count'));
             }
         });
     </script>
+    <?php include __DIR__ . '/includes/join_modal.php'; ?>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>
 

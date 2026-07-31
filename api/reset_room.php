@@ -10,7 +10,7 @@ $room_code = $_GET['code'] ?? '';
 $reset_type = $_GET['type'] ?? 'soft'; // 'soft' = 只重置状态, 'full' = 重置状态+清空数据
 
 if (empty($room_code)) {
-    header('Location: ../index.php?error=房间号无效');
+    header('Location: ../index.php?error=msg_invalid_room_code');
     exit;
 }
 
@@ -25,7 +25,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    header('Location: ../index.php?error=房间不存在或无权限');
+    header('Location: ../index.php?error=msg_room_not_found_or_denied');
     exit;
 }
 
@@ -62,12 +62,12 @@ if ($stmt->execute()) {
             $stmt->close();
         }
         
-        header('Location: ../room.php?code=' . urlencode($room_code) . '&success=房间已重置，所有数据已清空');
+        header('Location: ../room.php?code=' . urlencode($room_code) . '&success=msg_room_reset_full');
     } else {
-        header('Location: ../room.php?code=' . urlencode($room_code) . '&success=房间已重置为等待状态');
+        header('Location: ../room.php?code=' . urlencode($room_code) . '&success=msg_room_reset_soft');
     }
 } else {
-    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=重置房间失败');
+    header('Location: ../room.php?code=' . urlencode($room_code) . '&error=msg_reset_failed');
 }
 
 $stmt->close();

@@ -76,16 +76,16 @@ $stmt->close();
 $score = $participant['score'] ?? 0;
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<?php echo html_lang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>答题 - <?php echo htmlspecialchars($room['title']); ?></title>
-    <link rel="stylesheet" href="style.css">
+    <title><?php echo htmlspecialchars(__('quiz_title', $room['title'])); ?></title>
+    <link rel="stylesheet" href="style.css?v=20260731j">
 </head>
 <body>
     <div class="container">
-        <h1>🎮 问答游戏</h1>
+        <h1>🎮 <?php echo htmlspecialchars(__('app_name_game')); ?></h1>
         
         <div class="navbar">
             <div>
@@ -93,7 +93,8 @@ $score = $participant['score'] ?? 0;
                 <strong><?php echo htmlspecialchars($_SESSION['participant_username']); ?></strong>
             </div>
             <div>
-                得分: <strong><?php echo $score; ?></strong>
+                <?php echo __('score', '<strong>' . htmlspecialchars((string)$score) . '</strong>'); ?>
+                <?php echo lang_switcher_html(); ?>
             </div>
         </div>
         
@@ -113,26 +114,125 @@ $score = $participant['score'] ?? 0;
         ?>
         
         <?php if ($room['status'] === 'waiting'): ?>
+            <?php
+            $stmt = $conn->prepare("SELECT id, username, joined_at FROM participants WHERE room_id = ? ORDER BY joined_at ASC, id ASC");
+            $stmt->bind_param("i", $room_id);
+            $stmt->execute();
+            $waiting_participants = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmt->close();
+            ?>
             <div class="card waiting-room">
-                <h2>等待游戏开始...</h2>
+                <h2><?php echo htmlspecialchars(__('waiting_start')); ?></h2>
                 <div class="spinner"></div>
-                <p>房主正在准备问题，请稍候</p>
-                <script>
-                    setTimeout(function() {
-                        location.reload();
-                    }, 2000);
-                </script>
+                <p><?php echo htmlspecialchars(__('host_preparing')); ?></p>
+                <p class="waiting-joined-as"><?php echo htmlspecialchars(__('joined_as', $_SESSION['participant_username'])); ?></p>
+
+                <div class="waiting-players" id="waitingPlayersPanel">
+                    <div class="waiting-players-header">
+                        <strong><?php echo htmlspecialchars(__('waiting_players')); ?></strong>
+                        <span id="waitingPlayerCount"><?php echo htmlspecialchars(__('players_online', count($waiting_participants))); ?></span>
+                    </div>
+                    <div class="waiting-players-list" id="waitingPlayersList">
+                        <?php foreach ($waiting_participants as $i => $p): ?>
+                            <?php $is_self = ((int)$p['id'] === (int)$participant_id); ?>
+                            <div class="waiting-player-item<?php echo $is_self ? ' is-self' : ''; ?>" data-id="<?php echo (int)$p['id']; ?>">
+                                <div class="waiting-player-left">
+                                    <span class="waiting-player-index">#<?php echo $i + 1; ?></span>
+                                    <span class="waiting-player-name"><?php echo htmlspecialchars($p['username']); ?></span>
+                                    <?php if ($is_self): ?>
+                                        <span class="waiting-you-badge"><?php echo htmlspecialchars(__('you_badge')); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <span class="waiting-player-status"><?php echo htmlspecialchars(__('player_status_waiting')); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                        <?php if (empty($waiting_participants)): ?>
+                            <p class="waiting-empty"><?php echo htmlspecialchars(__('no_participants')); ?></p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 24px; justify-content: center;">
+                    <a href="api/exit_room.php" class="btn btn-secondary" onclick="return confirm(<?php echo htmlspecialchars(json_encode(__('confirm_exit_room')), ENT_QUOTES); ?>);">
+                        🚪 <?php echo htmlspecialchars(__('exit_room')); ?>
+                    </a>
+                </div>
             </div>
+            <script>
+            (function () {
+                const I18N_WAIT = {
+                    playersOnline: <?php echo json_encode(__('players_online')); ?>,
+                    youBadge: <?php echo json_encode(__('you_badge')); ?>,
+                    statusWaiting: <?php echo json_encode(__('player_status_waiting')); ?>,
+                    noParticipants: <?php echo json_encode(__('no_participants')); ?>
+                };
+                const selfId = <?php echo (int)$participant_id; ?>;
+
+                function formatOnline(n) {
+                    return String(I18N_WAIT.playersOnline).replace('%d', n);
+                }
+
+                function escapeHtml(text) {
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                }
+
+                function renderPlayers(participants) {
+                    const list = document.getElementById('waitingPlayersList');
+                    const countEl = document.getElementById('waitingPlayerCount');
+                    if (!list || !countEl) return;
+
+                    countEl.textContent = formatOnline(participants.length);
+
+                    if (!participants.length) {
+                        list.innerHTML = '<p class="waiting-empty">' + escapeHtml(I18N_WAIT.noParticipants) + '</p>';
+                        return;
+                    }
+
+                    list.innerHTML = participants.map(function (p, i) {
+                        const isSelf = p.id === selfId || p.is_self;
+                        return (
+                            '<div class="waiting-player-item' + (isSelf ? ' is-self' : '') + '" data-id="' + p.id + '">' +
+                                '<div class="waiting-player-left">' +
+                                    '<span class="waiting-player-index">#' + (i + 1) + '</span>' +
+                                    '<span class="waiting-player-name">' + escapeHtml(p.username) + '</span>' +
+                                    (isSelf ? '<span class="waiting-you-badge">' + escapeHtml(I18N_WAIT.youBadge) + '</span>' : '') +
+                                '</div>' +
+                                '<span class="waiting-player-status">' + escapeHtml(I18N_WAIT.statusWaiting) + '</span>' +
+                            '</div>'
+                        );
+                    }).join('');
+                }
+
+                function pollWaitingRoom() {
+                    fetch('api/get_waiting_participants.php')
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (!data.success) return;
+                            if (data.room_status !== 'waiting') {
+                                location.reload();
+                                return;
+                            }
+                            renderPlayers(data.participants || []);
+                        })
+                        .catch(function () { /* ignore transient errors */ });
+                }
+
+                pollWaitingRoom();
+                setInterval(pollWaitingRoom, 2000);
+            })();
+            </script>
         <?php elseif ($room['status'] === 'finished' || ($all_questions_answered && count($all_questions) > 0)): ?>
             <div class="card">
-                <h2>游戏结束！</h2>
+                <h2><?php echo htmlspecialchars(__('game_over')); ?></h2>
                 <div class="score-board">
-                    <h3>您的最终得分: <?php echo $score; ?> 分</h3>
-                    <p>总共 <?php echo count($all_questions); ?> 道题</p>
-                    <p>正确率: <?php echo count($all_questions) > 0 ? round(($score / count($all_questions)) * 100, 2) : 0; ?>%</p>
+                    <h3><?php echo htmlspecialchars(__('final_score', $score)); ?></h3>
+                    <p><?php echo htmlspecialchars(__('total_questions', count($all_questions))); ?></p>
+                    <p><?php echo htmlspecialchars(__('accuracy', count($all_questions) > 0 ? round(($score / count($all_questions)) * 100, 2) : 0)); ?></p>
                     <?php if ($all_questions_answered && $room['status'] !== 'finished'): ?>
                         <div class="alert alert-info" style="margin-top: 15px;">
-                            <p>您已完成所有题目！等待其他参与者完成后游戏将自动结束。</p>
+                            <p><?php echo htmlspecialchars(__('you_finished_waiting')); ?></p>
                         </div>
                         <script>
                             // 每2秒检查一次游戏状态
@@ -143,8 +243,8 @@ $score = $participant['score'] ?? 0;
                     <?php endif; ?>
                     
                     <div class="form-actions" style="margin-top: 20px; justify-content: center;">
-                        <a href="api/exit_room.php" class="btn btn-secondary" onclick="return confirm('确定要退出房间吗？');">
-                            🚪 退出房间
+                        <a href="api/exit_room.php" class="btn btn-secondary" onclick="return confirm(I18N.confirmExitRoom);">
+                            🚪 <?php echo htmlspecialchars(__('exit_room')); ?>
                         </a>
                     </div>
                 </div>
@@ -153,23 +253,23 @@ $score = $participant['score'] ?? 0;
             <div class="quiz-container">
                 <div class="question-card">
                     <div class="question-number">
-                        问题 <?php echo $current_question_index + 1; ?> / <?php echo count($all_questions); ?>
+                        <?php echo htmlspecialchars(__('question_of', $current_question_index + 1, count($all_questions))); ?>
                     </div>
                     
                     <?php if (!$answered): ?>
                         <div id="timerContainer" style="text-align: center; margin: 20px 0;">
-                            <div id="timer" style="font-size: 2.5em; font-weight: bold; color: #667eea; margin-bottom: 10px;">
+                            <div id="timer" style="font-size: 2.5em; font-weight: bold; color: #ff6b9d; margin-bottom: 10px;">
                                 <span id="timerValue"><?php echo $time_limit; ?></span>
-                                <span style="font-size: 0.5em;">秒</span>
+                                <span style="font-size: 0.5em;"><?php echo htmlspecialchars(__('sec')); ?></span>
                             </div>
                             <div id="timerBar" style="width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden;">
-                                <div id="timerBarFill" style="width: 100%; height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.1s linear;"></div>
+                                <div id="timerBarFill" style="width: 100%; height: 100%; background: linear-gradient(90deg, #ff6b9d 0%, #4a9fe8 100%); transition: width 0.1s linear;"></div>
                             </div>
                         </div>
                     <?php endif; ?>
-                    <!-- 回答者不显示题目文本，只显示选项 -->
-                    <div style="text-align: center; padding: 15px; background: #fff3cd; border-radius: 8px; margin-bottom: 20px; color: #856404;">
-                        <strong>📋 请从下方选项中选择您的答案</strong>
+
+                    <div class="question-text">
+                        <?php echo htmlspecialchars($current_question['question_text']); ?>
                     </div>
                     
                     <div class="options">
@@ -219,33 +319,26 @@ $score = $participant['score'] ?? 0;
                             <input type="hidden" name="answer_time" id="answerTime">
                             
                             <div class="form-actions" style="margin-top: 30px;">
-                                <?php foreach ($options as $key => $option_text): ?>
-                                    <?php if (!empty($option_text)): ?>
-                                        <button type="button" class="btn btn-primary" onclick="selectOption('<?php echo $key; ?>')">
-                                            选择 <?php echo $key; ?>
-                                        </button>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                                <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">提交答案</button>
+                                <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;"><?php echo htmlspecialchars(__('submit_answer')); ?></button>
                             </div>
                         </form>
                     <?php else: ?>
                         <!-- 显示排行榜 -->
                         <div id="leaderboardContainer" style="margin-top: 30px;">
-                            <h3 style="text-align: center; margin-bottom: 20px; color: #667eea;">📊 当前排行榜</h3>
+                            <h3 style="text-align: center; margin-bottom: 20px; color: #ff6b9d;">📊 <?php echo htmlspecialchars(__('current_leaderboard')); ?></h3>
                             <div id="leaderboard" style="background: #f8f9fa; border-radius: 10px; padding: 20px; max-height: 400px; overflow-y: auto;">
                                 <div style="text-align: center; padding: 20px;">
                                     <div class="spinner"></div>
-                                    <p>加载中...</p>
+                                    <p><?php echo htmlspecialchars(__('loading')); ?></p>
                                 </div>
                             </div>
                         </div>
                         
                         <div class="alert <?php echo $is_correct ? 'alert-success' : 'alert-error'; ?>" style="margin-top: 20px;">
                             <?php if ($user_answer === 'TIMEOUT'): ?>
-                                <strong>⏰ 超时未回答</strong>。正确答案是 <strong><?php echo $current_question['correct_answer']; ?></strong>
+                                <strong>⏰ <?php echo htmlspecialchars(__('timeout_no_answer', $current_question['correct_answer'])); ?></strong>
                             <?php elseif ($is_correct): ?>
-                                <strong>✓ 回答正确！</strong>
+                                <strong>✓ <?php echo htmlspecialchars(__('answer_correct')); ?></strong>
                                 <?php
                                 // 获取回答时间
                                 $stmt = $conn->prepare("SELECT answer_time FROM answers WHERE participant_id = ? AND question_id = ?");
@@ -255,23 +348,23 @@ $score = $participant['score'] ?? 0;
                                 $stmt->close();
                                 $user_answer_time = $time_result['answer_time'] ?? null;
                                 if ($user_answer_time !== null) {
-                                    echo "<br>用时: " . number_format($user_answer_time, 2) . " 秒";
+                                    echo '<br>' . htmlspecialchars(__('time_used', number_format($user_answer_time, 2)));
                                 }
                                 ?>
                             <?php else: ?>
-                                <strong>✗ 回答错误</strong>。正确答案是 <strong><?php echo $current_question['correct_answer']; ?></strong>
+                                <strong>✗ <?php echo htmlspecialchars(__('answer_wrong', $current_question['correct_answer'])); ?></strong>
                             <?php endif; ?>
                         </div>
                         
                         <div class="form-actions" style="margin-top: 20px; justify-content: center;">
                             <?php if ($current_question_index < count($all_questions) - 1): ?>
                                 <button type="button" id="nextQuestionBtn" class="btn btn-primary" onclick="goToNextQuestion()" style="display: none;">
-                                    下一题 (<span id="nextCountdown">5</span>)
+                                    <?php echo str_replace('%s', '<span id="nextCountdown">5</span>', __('next_question')); ?>
                                 </button>
                             <?php else: ?>
                                 <div class="alert alert-success">
-                                    <p><strong>✅ 您已完成所有题目！</strong></p>
-                                    <p>等待其他参与者完成后，游戏将自动结束...</p>
+                                    <p><strong>✅ <?php echo htmlspecialchars(__('you_completed_all')); ?></strong></p>
+                                    <p><?php echo htmlspecialchars(__('waiting_others_end')); ?></p>
                                 </div>
                                 <script>
                                     // 如果答完最后一题，每2秒检查一次游戏状态
@@ -283,7 +376,7 @@ $score = $participant['score'] ?? 0;
                                                     location.reload();
                                                 }
                                             })
-                                            .catch(error => console.error('检查失败:', error));
+                                            .catch(error => console.error('Check failed:', error));
                                     }, 2000);
                                 </script>
                             <?php endif; ?>
@@ -295,6 +388,23 @@ $score = $participant['score'] ?? 0;
     </div>
     
     <script>
+        const I18N = {
+            confirmExitRoom: <?php echo json_encode(__('confirm_exit_room')); ?>,
+            submitting: <?php echo json_encode(__('submitting')); ?>,
+            timeUp: <?php echo json_encode(__('time_up')); ?>,
+            timeUpNoAnswer: <?php echo json_encode(__('time_up_no_answer')); ?>,
+            thisQuestionStats: <?php echo json_encode(__('this_question_stats')); ?>,
+            notAnswered: <?php echo json_encode(__('not_answered')); ?>,
+            overallLeaderboard: <?php echo json_encode(__('overall_leaderboard')); ?>,
+            points: <?php echo json_encode(__('points')); ?>,
+            loadLeaderboardFailed: <?php echo json_encode(__('load_leaderboard_failed')); ?>,
+            sec: <?php echo json_encode(__('sec')); ?>
+        };
+
+        function i18nFormat(template, value) {
+            return String(template).replace('%d', value).replace('%s', value);
+        }
+
         let timerInterval = null;
         let startTime = null;
         let timeRemaining = <?php echo $answered ? 0 : $time_limit; ?>;
@@ -355,8 +465,8 @@ $score = $participant['score'] ?? 0;
                         timerBarFill.style.background = '#ffc107';
                         timerValue.style.color = '#ffc107';
                     } else {
-                        timerBarFill.style.background = 'linear-gradient(90deg, #667eea 0%, #764ba2 100%)';
-                        timerValue.style.color = '#667eea';
+                        timerBarFill.style.background = 'linear-gradient(90deg, #ff6b9d 0%, #4a9fe8 100%)';
+                        timerValue.style.color = '#ff6b9d';
                     }
                 }
                 
@@ -394,7 +504,7 @@ $score = $participant['score'] ?? 0;
                 const submitBtn = document.getElementById('submitBtn');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.textContent = '提交中...';
+                    submitBtn.textContent = I18N.submitting;
                 }
                 
                 // 提交表单
@@ -412,7 +522,7 @@ $score = $participant['score'] ?? 0;
                 // 显示提示信息
                 const timerContainer = document.getElementById('timerContainer');
                 if (timerContainer) {
-                    timerContainer.innerHTML = '<div style="text-align: center; padding: 20px; background: #f8d7da; border-radius: 10px; color: #721c24;"><strong>⏰ 时间到！</strong><br>未能在规定时间内回答此题，将标记为未回答。</div>';
+                    timerContainer.innerHTML = '<div style="text-align: center; padding: 20px; background: #f8d7da; border-radius: 10px; color: #721c24;"><strong>⏰ ' + I18N.timeUp + '</strong><br>' + I18N.timeUpNoAnswer + '</div>';
                 }
                 
                 // 禁用所有选项按钮
@@ -476,7 +586,7 @@ $score = $participant['score'] ?? 0;
                 const submitBtn = document.getElementById('submitBtn');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.textContent = '提交中...';
+                    submitBtn.textContent = I18N.submitting;
                 }
                 
                 // 禁用所有选项，防止再次选择
@@ -491,7 +601,7 @@ $score = $participant['score'] ?? 0;
             const leaderboardDiv = document.getElementById('leaderboard');
             if (!leaderboardDiv) return;
             
-            fetch('api/get_leaderboard.php?code=<?php echo urlencode($room_code); ?>&question_id=<?php echo $current_question['id']; ?>')
+            fetch('api/get_leaderboard.php?code=<?php echo urlencode($room_code); ?>&question_id=<?php echo $current_question ? (int)$current_question['id'] : 0; ?>')
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -499,12 +609,12 @@ $score = $participant['score'] ?? 0;
                         
                         if (data.question_stats && data.question_stats.length > 0) {
                             html += '<div style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #ddd;">';
-                            html += '<strong>本题回答情况：</strong>';
+                            html += '<strong>' + I18N.thisQuestionStats + '</strong>';
                             html += '</div>';
                             
                             data.question_stats.forEach((stat, index) => {
                                 const isCurrentUser = stat.participant_id == <?php echo $participant_id; ?>;
-                                let rowClass = isCurrentUser ? 'background: #e3f2fd;' : '';
+                                let rowClass = isCurrentUser ? 'background: #e8f4ff;' : '';
                                 
                                 html += '<div style="padding: 12px; margin-bottom: 8px; border-radius: 8px; ' + rowClass + ' display: flex; justify-content: space-between; align-items: center;">';
                                 html += '<div style="display: flex; align-items: center; gap: 10px;">';
@@ -517,10 +627,10 @@ $score = $participant['score'] ?? 0;
                                     }
                                     if (stat.answer_time !== null) {
                                         html += '<span style="font-weight: 600;">' + escapeHtml(stat.username) + '</span>';
-                                        html += '<span style="color: #666; font-size: 0.9em;">(' + stat.answer_time.toFixed(2) + '秒)</span>';
+                                        html += '<span style="color: #666; font-size: 0.9em;">(' + stat.answer_time.toFixed(2) + I18N.sec + ')</span>';
                                     }
                                 } else {
-                                    html += '<span style="color: #999;">⏳ ' + escapeHtml(stat.username) + ' (未回答)</span>';
+                                    html += '<span style="color: #999;">⏳ ' + escapeHtml(stat.username) + ' (' + I18N.notAnswered + ')</span>';
                                 }
                                 
                                 html += '</div>';
@@ -529,7 +639,7 @@ $score = $participant['score'] ?? 0;
                         }
                         
                         html += '<div style="margin-top: 20px; padding-top: 15px; border-top: 2px solid #ddd;">';
-                        html += '<strong>总排行榜：</strong>';
+                        html += '<strong>' + I18N.overallLeaderboard + '</strong>';
                         html += '</div>';
                         
                         data.participants.forEach((participant, index) => {
@@ -540,14 +650,14 @@ $score = $participant['score'] ?? 0;
                             else if (participant.rank === 3) rankIcon = '🥉';
                             else rankIcon = '#' + participant.rank;
                             
-                            let rowClass = isCurrentUser ? 'background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); font-weight: bold;' : '';
+                            let rowClass = isCurrentUser ? 'background: linear-gradient(135deg, #e8f4ff 0%, #b8dcff 100%); font-weight: bold;' : '';
                             
                             html += '<div style="padding: 12px; margin-bottom: 8px; border-radius: 8px; ' + rowClass + ' display: flex; justify-content: space-between; align-items: center;">';
                             html += '<div style="display: flex; align-items: center; gap: 10px;">';
                             html += '<span style="font-size: 1.2em; min-width: 40px;">' + rankIcon + '</span>';
                             html += '<span>' + escapeHtml(participant.username) + '</span>';
                             html += '</div>';
-                            html += '<span style="font-weight: 600; color: #667eea;">' + participant.score.toFixed(1) + ' 分</span>';
+                            html += '<span style="font-weight: 600; color: #ff6b9d;">' + i18nFormat(I18N.points, participant.score.toFixed(1)) + '</span>';
                             html += '</div>';
                         });
                         
@@ -555,8 +665,8 @@ $score = $participant['score'] ?? 0;
                     }
                 })
                 .catch(error => {
-                    console.error('加载排行榜失败:', error);
-                    leaderboardDiv.innerHTML = '<div style="text-align: center; color: #dc3545;">加载排行榜失败</div>';
+                    console.error('Failed to load leaderboard:', error);
+                    leaderboardDiv.innerHTML = '<div style="text-align: center; color: #dc3545;">' + I18N.loadLeaderboardFailed + '</div>';
                 });
         }
         
@@ -611,6 +721,6 @@ $score = $participant['score'] ?? 0;
         });
         <?php endif; ?>
     </script>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>
-

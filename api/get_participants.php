@@ -4,14 +4,14 @@ require_once '../config.php';
 header('Content-Type: application/json');
 
 if (!isLoggedIn()) {
-    echo json_encode(['error' => '未登录']);
+    echo json_encode(['error' => __('error_not_logged_in')]);
     exit;
 }
 
 $room_code = $_GET['code'] ?? '';
 
 if (empty($room_code)) {
-    echo json_encode(['error' => '房间号不能为空']);
+    echo json_encode(['error' => __('msg_room_code_required')]);
     exit;
 }
 
@@ -26,7 +26,7 @@ $room = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$room) {
-    echo json_encode(['error' => '房间不存在或无权限']);
+    echo json_encode(['error' => __('msg_room_not_found_or_denied')]);
     exit;
 }
 
