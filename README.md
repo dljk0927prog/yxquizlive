@@ -1,105 +1,174 @@
-# Online Quiz (Online_Quiz)
+# 🎮 Online Quiz — Live Multiplayer Quiz System
 
-An online quiz game built with HTML, CSS, and PHP. Create rooms, share QR codes, and play multiplayer quizzes.
+A live multiplayer quiz app built with **PHP, HTML, CSS, JavaScript, and MySQL**. Hosts create rooms and questions; players join with a **6-character room code** or **QR link**, answer under a countdown, and climb a real-time leaderboard. Multilingual UI (English / 中文) with an in-app user manual.
 
-## Features
+---
 
-- User registration and login
-- Room creation and management
-- QR code sharing
-- Questions with 2–10 dynamic options
-- Live participant list
-- Real-time scoring and leaderboard
-- Multilingual UI (English default, Chinese available)
+## ✨ Features
 
-## Requirements
+### 👤 Host accounts & dashboard
+Register and log in to manage your quiz rooms. The home dashboard shows room counts by status (waiting / active / finished) and total participants.
 
-- PHP 7.0+
-- MySQL 5.7+
-- Apache (XAMPP recommended)
+### 🏠 Room creation & control
+Create a room with a title and get a unique 6-character code. Add, edit, and delete questions; set a per-question time limit (5–300 seconds); start, finish, soft/full reset, or dissolve the room.
 
-## Installation
+### 📱 Join by code or QR
+Share the room code, join link, or QR code. Players join with a nickname — no host account required. Extra pasted text in the code field is cleaned automatically.
 
-### 1. Database
+### 📝 Dynamic questions (2–10 options)
+Each question supports **2 to 10** answer choices (A–J). Correct answers score with a **speed bonus**: faster correct answers earn more points within the time limit.
 
-1. Open phpMyAdmin (`http://localhost/phpmyadmin`)
-2. Import `database.sql`
+### ⏱️ Live play & leaderboard
+Players see a countdown timer per question, submit answers, then view the live leaderboard. Hosts see the waiting-room roster and scores update in near real time via AJAX APIs.
 
-Or:
+### 🌐 Multilingual UI
+Switch between **English** and **中文** from the navbar. Preference is saved in session and cookie. Default language is English.
 
-```bash
-mysql -u root -p < database.sql
-```
+### 📖 User Manual
+Open the in-app **User Manual** for host and player walkthroughs in the current language.
 
-### 2. Config
+---
 
-Edit `config.php` if needed:
+## 🏗️ Tech Stack
 
-```php
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'yxquizlive');
-```
+| Category | Technology |
+|---|---|
+| 🖥️ Frontend | HTML5, CSS3, JavaScript |
+| 🔙 Backend | PHP |
+| 🗄️ Database | MySQL (required) |
+| 🏠 Local Server | XAMPP (Apache + MySQL) |
+| ☁️ Hosting | Shared hosting friendly (e.g. iFastNet / cPanel) |
 
-> Note: The database name remains `yxquizlive` for compatibility. The project folder is `Online_Quiz`.
+---
 
-### 3. Deploy
-
-Place files under XAMPP `htdocs`:
-
-```
-C:\xampp\htdocs\Online_Quiz\
-```
-
-### 4. Start services
-
-Start Apache and MySQL in XAMPP Control Panel.
-
-### 5. Open the app
-
-```
-http://localhost/Online_Quiz/
-```
-
-### Default admin account
-
-- Username: `admin`
-- Password: `admin123`
-
-If needed, run once: `http://localhost/Online_Quiz/setup_admin.php` then delete that file.
-
-## Language
-
-Default language is **English**. Switch with the EN / 中文 links in the navbar (saved in session and cookie).
-
-## File structure
+## 📁 Project Structure
 
 ```
 Online_Quiz/
-├── config.php
-├── database.sql
-├── style.css
 ├── index.php
-├── register.php
 ├── login.php
-├── logout.php
+├── register.php
 ├── create_room.php
 ├── room.php
 ├── join.php
 ├── quiz.php
+├── manual.php
+├── config.php
+├── style.css
+├── database.sql
+├── api/
+│   ├── create_room_api.php
+│   ├── join_room_api.php
+│   ├── add_question.php
+│   ├── submit_answer.php
+│   ├── get_leaderboard.php
+│   └── ...
+├── includes/
+│   ├── footer.php
+│   └── join_modal.php
 ├── lang/
 │   ├── i18n.php
 │   ├── en.php
 │   └── zh.php
-├── api/
+├── assets/
+│   └── screenshots/
 └── README.md
 ```
 
-## Security notes
+---
 
-1. Change default passwords in production
-2. Prefer HTTPS
-3. Passwords use `password_hash()`
-4. Outputs are escaped against XSS
-5. Queries use prepared statements
+## ⬇️ Download & Run on Localhost
+
+1. Download this project from GitHub:  
+   **[Code → Download ZIP](https://github.com/dljk0927prog/yxquizlive)**  
+   or clone:
+```bash
+git clone https://github.com/dljk0927prog/yxquizlive.git
+```
+2. Extract the ZIP (if downloaded), then rename the folder to `Online_Quiz`.
+3. Put the folder into XAMPP:
+```
+C:\xampp\htdocs\Online_Quiz\
+```
+4. Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
+5. Open phpMyAdmin (`http://localhost/phpmyadmin`), import `database.sql` (creates DB `yxquizlive` and tables).
+6. If needed, edit `config.php` (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`).
+7. Open your browser and go to:
+```
+http://localhost/Online_Quiz/
+```
+
+That’s it — you can start using the system right away.
+
+> **Default admin:** username `admin` / password `admin123`. Change this in production. If the admin account is missing, open `setup_admin.php` once, then delete that file.  
+> **iFastNet / cPanel:** create the database in cPanel first, select it in phpMyAdmin, import `database.sql` (if `CREATE DATABASE` fails, run the table statements only), then set `DB_*` in `config.php` to match your hosting credentials.
+
+---
+
+## 🚀 How to Use the System
+
+### 1) Host — create and run a quiz
+1. Register or log in, then open **Create Room** and enter a title.
+2. In the room page, add questions (2–10 options each) and set the time limit if needed.
+3. Share the **room code**, **QR code**, or join link with players.
+4. When everyone is ready, **Start** the game. Watch the live participant list and scores.
+5. After the game ends, use **Reset Room** (soft = keep players; full = clear scores/answers) to play again, or **Dissolve Room** to delete it permanently.
+
+### 2) Player — join and answer
+1. Open **Join Room** (or scan the QR / open the join link).
+2. Enter the 6-character room code and your nickname.
+3. When the host starts, answer each question before the timer ends and submit.
+4. Check the leaderboard between questions; leave anytime with **Exit Room**.
+
+### 3) Language & manual
+- Use **EN / 中文** in the navbar to switch language.  
+- Open **Manual** for step-by-step host and player help.
+
+---
+
+## 🖼️ Project Screenshots
+
+| Login | Dashboard |
+|---|---|
+| ![Login](assets/screenshots/login.png) | ![Dashboard](assets/screenshots/home.png) |
+
+| Room management (QR & questions) | Live quiz |
+|---|---|
+| ![Room](assets/screenshots/room.png) | ![Quiz](assets/screenshots/quiz.png) |
+
+---
+
+## 🎬 Demo Video
+
+Demo video coming soon.
+
+---
+
+## 📺 Demo / Links
+
+| Resource | Link |
+|---|---|
+| 💻 Local (XAMPP) | `http://localhost/Online_Quiz/` |
+| 📦 GitHub Repository | [dljk0927prog/yxquizlive](https://github.com/dljk0927prog/yxquizlive) |
+
+---
+
+## ✅ Quick Test Plan
+
+- [ ] Register a new account and log in
+- [ ] Create a room, add a question with 3+ options, share the room code
+- [ ] Join from another browser/tab with a nickname (no host login)
+- [ ] Start the quiz; answer within the timer; confirm score / leaderboard update
+- [ ] Soft reset the room and start again; dissolve a test room
+- [ ] Switch language EN ↔ 中文 and open the User Manual
+
+---
+
+## 📄 License / Copyright
+
+Copyright © 2026 Desmond Liew. All Rights Reserved.
+
+---
+
+⭐ If this project helps you, please star the repository!  
+✨ Feel free to explore, fork, and improve it.
