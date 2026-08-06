@@ -140,7 +140,7 @@ That’s it — you can start using the system right away.
 
 ## 🎬 Demo Video
 
-Demo video coming soon.
+👉 **[Watch Demo Video](https://drive.google.com/file/d/1WRV-ApjQ0OxX-2dSUVibqoPJwtiS0OUL/view?usp=sharing)**
 
 ---
 
@@ -148,6 +148,7 @@ Demo video coming soon.
 
 | Resource | Link |
 |---|---|
+| 🎬 Demo Video | [Watch](https://drive.google.com/file/d/1WRV-ApjQ0OxX-2dSUVibqoPJwtiS0OUL/view?usp=sharing) |
 | 💻 Local (XAMPP) | `http://localhost/Online_Quiz/` |
 | 📦 GitHub Repository | [dljk0927prog/yxquizlive](https://github.com/dljk0927prog/yxquizlive) |
 
